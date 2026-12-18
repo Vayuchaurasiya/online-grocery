@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Online Grocery Management System</title>
+<meta name="claude:search" content="A working grocery store demo with a customer shop, shopping cart, checkout and order tracking, plus an admin panel to manage products and order status. Green and white storefront. Similar to a simple online supermarket or kirana delivery app.">
+<style>
+:root{--bg:#fbfaf6;--card:#fff;--ink:#1d2b22;--mute:#5d6b62;--line:#e1e6dc;--green:#1f6b3b;--leaf:#e6f2e4;--red:#b3261e;--amber:#9a5b00;--navy:#14315f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--card:#1a251e;--ink:#e8f0ea;--mute:#9db0a3;--line:#2b3a31;--green:#5cc27f;--leaf:#1f3326;--red:#ff8a80;--amber:#f0b45a;--navy:#8fb3ee;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a15;--card:#1a251e;--ink:#e8f0ea;--mute:#9db0a3;--line:#2b3a31;--green:#5cc27f;--leaf:#1f3326;--red:#ff8a80;--amber:#f0b45a;--navy:#8fb3ee;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1040px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:19px;color:var(--green);margin-right:auto;text-decoration:none}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:8px 13px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav a.on{background:var(--green);color:var(--card)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+main{max-width:1040px;margin:auto;padding:20px 16px 60px}
+h1{font-size:30px;line-height:1.15;margin:0 0 4px}h2{font-size:21px;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 18px}
+.hero{background:var(--green);color:#fff;border-radius:18px;padding:26px 22px;margin-bottom:20px}
+.hero h1{font-size:32px}.hero p{margin:6px 0 0;opacity:.92;max-width:52ch}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+input,select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
+.tools input{flex:1;min-width:180px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-weight:600}
+.chip.on{background:var(--leaf);border-color:var(--green);color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.em{font-size:46px;line-height:1;background:var(--leaf);border-radius:12px;text-align:center;padding:16px 0;margin-bottom:6px}
+.p b{font-size:16px}.mut{color:var(--mute);font-size:14px}.price{font-weight:800;font-size:18px}
+.btn{border:0;background:var(--green);color:var(--card);padding:9px 14px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--leaf);color:var(--green)}.btn.del{background:transparent;color:var(--red);padding:6px 8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.low{color:var(--red);font-weight:600;font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row:last-child{border:0}.row .n{flex:1;min-width:130px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:10px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.steps{display:flex;gap:6px;margin-top:10px}
+.st{flex:1;text-align:center;font-size:12px;padding:6px 2px;border-radius:8px;background:var(--leaf);color:var(--mute);font-weight:600}
+.st.on{background:var(--green);color:var(--card)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--leaf);border-radius:12px;padding:12px}.stat b{font-size:26px;display:block}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:15px}th{color:var(--mute);font-weight:600}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="#shop">🛒 Online Grocery</a>
+<nav id="nav"><a href="#shop" data-r="shop">Shop</a><a href="#cart" data-r="cart">Cart <span id="cc"></span></a><a href="#orders" data-r="orders">My orders</a><a href="#admin" data-r="admin">Admin</a></nav></div></header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const K='ogms_demo_v1';
+const SEED=[['Apples','🍎','Fruits',120,'kg',40],['Bananas','🍌','Fruits',55,'dozen',60],['Oranges','🍊','Fruits',80,'kg',35],['Carrots','🥕','Vegetables',45,'kg',50],['Tomatoes','🍅','Vegetables',30,'kg',70],['Potatoes','🥔','Vegetables',28,'kg',90],['Milk','🥛','Dairy',32,'500 ml',80],['Cheese','🧀','Dairy',110,'200 g',25],['Eggs','🥚','Dairy',84,'dozen',45],['Bread','🍞','Bakery',40,'loaf',30],['Rice','🌾','Staples',68,'kg',100],['Biscuits','🍪','Snacks',20,'pack',120]];
+let S={products:SEED.map((p,i)=>({id:i+1,name:p[0],emoji:p[1],cat:p[2],price:p[3],unit:p[4],stock:p[5]})),cart:{},orders:[],nextP:13,nextO:1001};
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let U={cat:'All',q:'',admin:false,tab:'products',edit:null};
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+const STAGES=['Pending','Processing','Out for delivery','Delivered'];
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+const cartCount=()=>Object.values(S.cart).reduce((a,b)=>a+b,0);
+const cartTotal=()=>Object.entries(S.cart).reduce((a,[id,q])=>{const p=S.products.find(x=>x.id==id);return a+(p?p.price*q:0)},0);
+function add(id){const p=S.products.find(x=>x.id==id),have=S.cart[id]||0;if(have>=p.stock){toast('Only '+p.stock+' in stock');return}S.cart[id]=have+1;save();head();toast(p.name+' added to cart')}
+function setQty(id,d){const p=S.products.find(x=>x.id==id);let q=(S.cart[id]||0)+d;if(q>p.stock){toast('Only '+p.stock+' in stock');return}if(q<=0)delete S.cart[id];else S.cart[id]=q;save();head();route()}
+function head(){const n=cartCount();$('#cc').textContent=n?'('+n+')':'';}
+function cats(){return ['All',...new Set(S.products.map(p=>p.cat))]}
+function gridHTML(){const q=U.q.toLowerCase();const l=S.products.filter(p=>(U.cat=='All'||p.cat==U.cat)&&p.name.toLowerCase().includes(q));
+if(!l.length)return '<div class="empty" style="grid-column:1/-1">No products match. Try another search or category.</div>';
+return l.map(p=>`<div class="p"><div class="em" aria-hidden="true">${esc(p.emoji)}</div><b>${esc(p.name)}</b><span class="mut">${esc(p.cat)} · per ${esc(p.unit)}</span><span class="price">${inr(p.price)}</span>${p.stock<=10?`<span class="low">${p.stock?'Only '+p.stock+' left':'Out of stock'}</span>`:''}<button class="btn" data-add="${p.id}" ${p.stock?'':'disabled'}>Add to cart</button></div>`).join('')}
+function shop(){$('#app').innerHTML=`<div class="hero"><h1>Fresh groceries, delivered home</h1><p>Pick fruits, vegetables, dairy and daily staples. Add to cart and place your order in a minute.</p></div>
+<div class="tools"><input id="q" type="search" placeholder="Search products" aria-label="Search products" value="${esc(U.q)}"></div>
+<div class="tools" id="chips">${cats().map(c=>`<button class="chip ${c==U.cat?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="grid" id="grid">${gridHTML()}</div>`;
+$('#q').oninput=e=>{U.q=e.target.value;$('#grid').innerHTML=gridHTML()};
+$('#chips').onclick=e=>{const c=e.target.dataset.cat;if(c){U.cat=c;shop()}};
+$('#grid').onclick=e=>{const a=e.target.dataset.add;if(a)add(a)}}
+function cart(){const ids=Object.keys(S.cart);
+if(!ids.length){$('#app').innerHTML='<h1>Your cart</h1><div class="panel empty">Your cart is empty.<br><br><a class="btn" href="#shop" style="text-decoration:none;display:inline-block">Browse products</a></div>';return}
+$('#app').innerHTML=`<h1>Your cart</h1><p class="sub">Review items, then enter delivery details.</p><div class="panel">${ids.map(id=>{const p=S.products.find(x=>x.id==id);return `<div class="row"><span style="font-size:30px">${esc(p.emoji)}</span><div class="n"><b>${esc(p.name)}</b><div class="mut">${inr(p.price)} per ${esc(p.unit)}</div></div><div class="qty"><button data-d="-1" data-id="${id}" aria-label="Decrease ${esc(p.name)}">−</button><b>${S.cart[id]}</b><button data-d="1" data-id="${id}" aria-label="Increase ${esc(p.name)}">+</button></div><b style="min-width:70px;text-align:right">${inr(p.price*S.cart[id])}</b></div>`}).join('')}
+<div class="row"><div class="n"><b>Total</b></div><b style="font-size:22px">${inr(cartTotal())}</b></div></div>
+<div class="panel"><h2>Delivery details</h2><div class="form"><label>Full name<input id="fn" autocomplete="name"></label><label>Phone number<input id="fp" inputmode="tel" autocomplete="tel"></label><label style="grid-column:1/-1">Delivery address<input id="fa" autocomplete="street-address"></label></div><p id="err" class="low" role="alert"></p><button class="btn" id="place">Place order</button></div>`;
+$('#app').onclick=e=>{const t=e.target;if(t.dataset.d)setQty(t.dataset.id,+t.dataset.d)};
+$('#place').onclick=()=>{const n=$('#fn').value.trim(),ph=$('#fp').value.trim(),a=$('#fa').value.trim();
+if(!n||!/^[0-9+ ]{10,14}$/.test(ph)||!a){$('#err').textContent='Enter your name, a 10-digit phone number and your address.';return}
+const items=ids.map(id=>{const p=S.products.find(x=>x.id==id);p.stock-=S.cart[id];return {name:p.name,emoji:p.emoji,qty:S.cart[id],price:p.price}});
+const o={id:S.nextO++,name:n,phone:ph,addr:a,items,total:cartTotal(),status:0,date:new Date().toLocaleString('en-IN')};S.orders.unshift(o);S.cart={};save();head();location.hash='orders';toast('Order #'+o.id+' placed')}}
+function steps(s){return `<div class="steps">${STAGES.map((t,i)=>`<div class="st ${i<=s?'on':''}">${t}</div>`).join('')}</div>`}
+function orders(){$('#app').innerHTML='<h1>My orders</h1><p class="sub">Track each order from placement to delivery.</p>'+(S.orders.length?S.orders.map(o=>`<div class="panel"><div class="row" style="border:0;padding:0"><b class="n">Order #${o.id}</b><span class="mut">${esc(o.date)}</span><b>${inr(o.total)}</b></div><div class="mut">${o.items.map(i=>esc(i.emoji)+' '+esc(i.name)+' × '+i.qty).join(', ')}</div><div class="mut">Deliver to ${esc(o.name)}, ${esc(o.addr)}</div>${steps(o.status)}</div>`).join(''):'<div class="panel empty">No orders yet. Your placed orders appear here.</div>')}
+function admin(){const A=$('#app');
+if(!U.admin){A.innerHTML='<h1>Admin sign in</h1><p class="sub">Demo password: admin123</p><div class="panel"><div class="form"><label>Password<input id="pw" type="password" autocomplete="off"></label></div><p id="err" class="low" role="alert"></p><button class="btn" id="go">Sign in</button></div>';
+$('#go').onclick=()=>{if($('#pw').value=='admin123'){U.admin=true;admin()}else $('#err').textContent='Wrong password. Try again.'};return}
+const rev=S.orders.reduce((a,o)=>a+o.total,0),pend=S.orders.filter(o=>o.status<3).length;
+let body='';
+if(U.tab=='products'){const e=U.edit&&U.edit!='new'?S.products.find(p=>p.id==U.edit):{name:'',emoji:'🛒',cat:'',price:'',unit:'kg',stock:''};
+body=`<div class="panel"><h2>${U.edit?(U.edit=='new'?'Add product':'Edit product'):'Products'}</h2>${U.edit?`<div class="form"><label>Name<input id="f1" value="${esc(e.name)}"></label><label>Emoji<input id="f2" value="${esc(e.emoji)}"></label><label>Category<input id="f3" value="${esc(e.cat)}"></label><label>Price (₹)<input id="f4" type="number" min="0" value="${esc(e.price)}"></label><label>Unit<input id="f5" value="${esc(e.unit)}"></label><label>Stock<input id="f6" type="number" min="0" value="${esc(e.stock)}"></label></div><p id="err" class="low" role="alert"></p><button class="btn" id="sv">Save product</button> <button class="btn alt" id="cx">Cancel</button>`:'<button class="btn" id="ad">Add product</button>'}</div>
+<div class="panel scroll"><table><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr>${S.products.map(p=>`<tr><td>${esc(p.emoji)} ${esc(p.name)}</td><td>${esc(p.cat)}</td><td>${inr(p.price)}/${esc(p.unit)}</td><td>${p.stock}</td><td><button class="btn alt" data-e="${p.id}">Edit</button> <button class="btn del" data-x="${p.id}">Delete</button></td></tr>`).join('')}</table></div>`}
+else body=S.orders.length?`<div class="panel scroll"><table><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr>${S.orders.map(o=>`<tr><td>#${o.id}<div class="mut">${esc(o.date)}</div></td><td>${esc(o.name)}<div class="mut">${esc(o.phone)}</div></td><td>${inr(o.total)}</td><td><select data-o="${o.id}" aria-label="Status for order ${o.id}">${STAGES.map((t,i)=>`<option value="${i}" ${i==o.status?'selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('')}</table></div>`:'<div class="panel empty">No orders yet. Orders placed in the shop appear here.</div>';
+A.innerHTML=`<h1>Admin dashboard</h1><div class="stats"><div class="stat"><b>${S.products.length}</b>Products</div><div class="stat"><b>${S.orders.length}</b>Orders</div><div class="stat"><b>${pend}</b>Open orders</div><div class="stat"><b>${inr(rev)}</b>Sales</div></div>
+<div class="tabs"><button class="chip ${U.tab=='products'?'on':''}" data-t="products">Products</button><button class="chip ${U.tab=='orders'?'on':''}" data-t="orders">Orders</button><button class="chip" data-t="out">Sign out</button></div>${body}`;
+A.onclick=e=>{const d=e.target.dataset;
+if(d.t){if(d.t=='out')U.admin=false;else{U.tab=d.t;U.edit=null}admin()}
+if(d.e){U.edit=+d.e;admin()}
+if(d.x&&confirmDel(d.x)){S.products=S.products.filter(p=>p.id!=d.x);delete S.cart[d.x];save();head();admin();toast('Product deleted')}
+if(e.target.id=='ad'){U.edit='new';admin()}if(e.target.id=='cx'){U.edit=null;admin()}
+if(e.target.id=='sv'){const v=i=>$('#f'+i).value.trim();if(!v(1)||!v(3)||v(4)===''||v(6)===''){$('#err').textContent='Fill in name, category, price and stock.';return}
+const rec={name:v(1),emoji:v(2)||'🛒',cat:v(3),price:+v(4),unit:v(5)||'unit',stock:+v(6)};
+if(U.edit=='new')S.products.push(Object.assign({id:S.nextP++},rec));else Object.assign(S.products.find(p=>p.id==U.edit),rec);
+U.edit=null;save();admin();toast('Product saved')}};
+A.onchange=e=>{if(e.target.dataset.o){S.orders.find(o=>o.id==e.target.dataset.o).status=+e.target.value;save();admin();toast('Order status updated')}}}
+function confirmDel(id){const p=S.products.find(x=>x.id==id);return window.__ok!==false&&(U.pending==id?(U.pending=null,true):(U.pending=id,toast('Click Delete again to remove '+p.name),false))}
+function route(){const r=(location.hash||'#shop').slice(1);const v={shop,cart,orders,admin}[r]?r:'shop';
+document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r==v));
+$('#app').onclick=null;$('#app').onchange=null;({shop,cart,orders,admin})[v]();window.scrollTo(0,0)}
+addEventListener('hashchange',route);head();route();
+</script>
+</body>
+</html>
